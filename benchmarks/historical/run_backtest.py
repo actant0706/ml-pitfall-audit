@@ -65,11 +65,12 @@ def scan_source(source: str, filepath: str) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run historical real-bug backtest.")
     parser.add_argument("--repos-dir", type=Path, required=True, help="Directory holding git clones.")
+    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="Path to cases JSON (default: calibration cases.json).")
     parser.add_argument("--fetch", action="store_true", help="Clone missing repos with --filter=blob:none --no-checkout.")
     parser.add_argument("--format", choices=["md", "json"], default="md")
     args = parser.parse_args(argv)
 
-    cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    cases = json.loads(args.cases.read_text(encoding="utf-8"))
     results = []
     detected_and_cleared = 0
 

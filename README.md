@@ -89,16 +89,16 @@ python3 -m unittest discover -s tests -v
 
 ### Empirical Historical Backtest (`v0.2.0`)
 
-We also backtested `scripts/pre_scan.py` against **10 already-merged silent bugfix commits** across `EleutherAI/lm-evaluation-harness`, `huggingface/pytorch-image-models (timm)`, and `huggingface/trl` (scanning `fix_commit~1` vs `fix_commit`):
+We evaluated `scripts/pre_scan.py` on **20 already-merged silent bugfix commits**, strictly split into an **in-sample calibration set** and an **out-of-sample blind hold-out**:
 
-- **`v0.1.0` baseline**: `0 / 10` detected (highlighting why synthetic benchmarks alone are not enough).
-- **`v0.2.0` current**: **`7 / 10` detected before fix and cleared to zero after fix**, with the remaining `3 / 10` semantic bugs honestly documented as requiring Stage-2 `SKILL.md` deep-reads.
+| Split | Repositories | `v0.2.0` AST Scanner | Note |
+| --- | --- | --- | --- |
+| **Hold-out Blind Test** (`blind_cases.json`, 10 commits) | `LLaMA-Factory`, `verl`, `ultralytics` | **`0 / 10`** | Frozen `v0.2.0`, zero rule edits — proves static AST rules alone do **not** generalize to unseen real-world ML silent bugs |
+| **Calibration Set** (`cases.json`, 10 commits) | `lm-evaluation-harness`, `timm`, `trl` | `7 / 10` (`0 / 10` in `v0.1.0`) | **In-sample (not a blind test)** — 3 AST rules were added after inspecting these commits |
 
-See the full per-commit table and reproduction command in [`reports/historical-backtest-v0.2.md`](reports/historical-backtest-v0.2.md):
+> **Why we publish `0 / 10` prominently:** Real-world ML silent bugs vary too much in syntax for static AST regex/pattern matching alone. `scripts/pre_scan.py` is only a narrow Stage-1 filter for known idioms; catching general silent bugs requires **Stage-2 LLM semantic auditing (`SKILL.md`) + runnable reproduction (`verify-and-repro`)**.
 
-```bash
-python3 benchmarks/historical/run_backtest.py --repos-dir /tmp/backtest-repos --fetch --format md
-```
+See the full per-commit tables and reproduction commands in [`reports/historical-backtest-v0.2.md`](reports/historical-backtest-v0.2.md).
 
 ---
 

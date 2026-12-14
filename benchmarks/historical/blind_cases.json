@@ -1,0 +1,92 @@
+[
+  {
+    "id": "B01",
+    "repo": "hiyouga/LLaMA-Factory",
+    "local_dir": "LLaMA-Factory",
+    "fix_commit": "1b47415a2f584c168dcd0323f0ef28fdd5fa5e7f",
+    "file": "src/llamafactory/train/hyper_parallel/trainer.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "Tail gradient accumulation micro-batch loss scaling bug."
+  },
+  {
+    "id": "B02",
+    "repo": "hiyouga/LLaMA-Factory",
+    "local_dir": "LLaMA-Factory",
+    "fix_commit": "bd30c0003b21cefb6f6cfcc6f2ed42c8ef8bc1c9",
+    "file": "src/llamafactory/train/ksft/workflow.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "Wrong gradient accumulation denominator in KSFT loss."
+  },
+  {
+    "id": "B03",
+    "repo": "hiyouga/LLaMA-Factory",
+    "local_dir": "LLaMA-Factory",
+    "fix_commit": "39169986ef4c0c3333ccf8e858952d85a1e39085",
+    "file": "src/llamafactory/train/pt/trainer.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "Pre-training CustomTrainer compute_loss scaling fix."
+  },
+  {
+    "id": "B04",
+    "repo": "volcengine/verl",
+    "local_dir": "verl",
+    "fix_commit": "610606cea2c32467602bf4c3308c79a58781bef9",
+    "file": "verl/workers/engine/__init__.py",
+    "expected_pitfall_id": "ML-C1",
+    "summary": "Silent skip on engine backend import failure without warning."
+  },
+  {
+    "id": "B05",
+    "repo": "volcengine/verl",
+    "local_dir": "verl",
+    "fix_commit": "2dc537b87e757d2ecf9321149e87ddc5ea957f70",
+    "file": "verl/utils/checkpoint/fsdp_checkpoint_manager.py",
+    "expected_pitfall_id": "ML-C1",
+    "summary": "Silent skip when generation config failed to save without logging."
+  },
+  {
+    "id": "B06",
+    "repo": "volcengine/verl",
+    "local_dir": "verl",
+    "fix_commit": "9ac85640765b29d3079292fbfbb5c0c130f5c18e",
+    "file": "verl/workers/engine/fsdp/transformer_impl.py",
+    "expected_pitfall_id": "ML-D2",
+    "summary": "model_output not detached from autograd graph."
+  },
+  {
+    "id": "B07",
+    "repo": "volcengine/verl",
+    "local_dir": "verl",
+    "fix_commit": "694e44e282129c178147b83330e8c7cca1911ce8",
+    "file": "verl/trainer/ppo/ray_trainer.py",
+    "expected_pitfall_id": "ML-D3",
+    "summary": "Checkpoint resume restored stale dataloader state at epoch boundary."
+  },
+  {
+    "id": "B08",
+    "repo": "ultralytics/ultralytics",
+    "local_dir": "ultralytics",
+    "fix_commit": "89e19deb197e375cde465c062364fddc7430137a",
+    "file": "ultralytics/engine/model.py",
+    "expected_pitfall_id": "ML-C1",
+    "summary": "Silent FP32 fallback for legacy precision flags in benchmark."
+  },
+  {
+    "id": "B09",
+    "repo": "ultralytics/ultralytics",
+    "local_dir": "ultralytics",
+    "fix_commit": "2f9a60438798f6139464cbdfad910917e2375026",
+    "file": "ultralytics/engine/trainer.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "Double zero_grad() call silently corrupting gradient accumulation."
+  },
+  {
+    "id": "B10",
+    "repo": "ultralytics/ultralytics",
+    "local_dir": "ultralytics",
+    "fix_commit": "e60992214c91d3ba169965053af69d6eb233b45e",
+    "file": "ultralytics/nn/modules/head.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "Classification validation loss scaling bug."
+  }
+]
