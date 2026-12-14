@@ -79,12 +79,25 @@ Point your coding agent at this repo (or copy `SKILL.md` and `skills/` into your
 
 ---
 
-## Self-Check Benchmark
+## Self-Check Benchmark & Historical Backtest
 
-Run the bundled 24-case benchmark (12 positive cases + 12 clean negative controls):
+Run the bundled 24-case synthetic benchmark (12 positive cases + 12 clean negative controls):
 
 ```bash
 python3 -m unittest discover -s tests -v
+```
+
+### Empirical Historical Backtest (`v0.2.0`)
+
+We also backtested `scripts/pre_scan.py` against **10 already-merged silent bugfix commits** across `EleutherAI/lm-evaluation-harness`, `huggingface/pytorch-image-models (timm)`, and `huggingface/trl` (scanning `fix_commit~1` vs `fix_commit`):
+
+- **`v0.1.0` baseline**: `0 / 10` detected (highlighting why synthetic benchmarks alone are not enough).
+- **`v0.2.0` current**: **`7 / 10` detected before fix and cleared to zero after fix**, with the remaining `3 / 10` semantic bugs honestly documented as requiring Stage-2 `SKILL.md` deep-reads.
+
+See the full per-commit table and reproduction command in [`reports/historical-backtest-v0.2.md`](reports/historical-backtest-v0.2.md):
+
+```bash
+python3 benchmarks/historical/run_backtest.py --repos-dir /tmp/backtest-repos --fetch --format md
 ```
 
 ---

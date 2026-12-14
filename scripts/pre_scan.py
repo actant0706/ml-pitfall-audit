@@ -245,6 +245,37 @@ def _scan_a1(tree: ast.AST, path: str, lines: list[str]) -> list[Finding]:
                     snippet=_extract_snippet(lines, node.lineno),
                 )
             )
+
+    # Case 2: Inference/eval wrapper class loads from_pretrained() and runs generate/eval without .eval()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        cls_src = "\n".join(lines[node.lineno - 1 : getattr(node, "end_lineno", node.lineno)])
+        if ".from_pretrained(" not in cls_src:
+            continue
+        if ".eval()" in cls_src or ".train(" in cls_src or ".backward(" in cls_src:
+            continue
+        has_infer_method = any(
+            isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and item.name in {"generate", "loglikelihood", "evaluate", "predict", "score"}
+            for item in node.body
+        )
+        if not has_infer_method:
+            continue
+        for child in ast.walk(node):
+            if isinstance(child, ast.Call) and _get_call_name(child) == "from_pretrained":
+                findings.append(
+                    Finding(
+                        pitfall_id="ML-A1",
+                        family="A",
+                        file=path,
+                        line=child.lineno,
+                        title="Pretrained model loaded in inference class without .eval()",
+                        why_flagged=f"Class `{node.name}` loads a model via `from_pretrained()` for inference without calling `.eval()`.",
+                        snippet=_extract_snippet(lines, child.lineno),
+                    )
+                )
+                break
     return findings
 
 
@@ -462,16 +493,22 @@ def _scan_b3(tree: ast.AST, path: str, lines: list[str]) -> list[Finding]:
 def _scan_c1(tree: ast.AST, path: str, lines: list[str]) -> list[Finding]:
     findings: list[Finding] = []
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Try):
+        if not isinstance(node, ast.Try) or not node.handlers:
             continue
-        try_src = "\n".join(lines[node.lineno - 1 : node.handlers[0].lineno - 1]) if node.handlers else ""
-        if not _node_contains_text(try_src, HW_BACKEND_KEYWORDS):
-            continue
+        try_src = "\n".join(lines[node.lineno - 1 : node.handlers[0].lineno - 1])
+        is_hw_try = _node_contains_text(try_src, HW_BACKEND_KEYWORDS)
+        is_weights_only_try = "weights_only=True" in try_src
+
         for handler in node.handlers:
             has_loud_signal = _node_has_call(handler, WARN_OR_RAISE_NAMES) or any(
                 isinstance(n, ast.Raise) for n in ast.walk(handler)
             )
-            if not has_loud_signal:
+            if has_loud_signal:
+                continue
+            handler_src = "\n".join(
+                lines[handler.lineno - 1 : getattr(handler, "end_lineno", handler.lineno)]
+            )
+            if is_hw_try:
                 findings.append(
                     Finding(
                         pitfall_id="ML-C1",
@@ -480,6 +517,35 @@ def _scan_c1(tree: ast.AST, path: str, lines: list[str]) -> list[Finding]:
                         line=handler.lineno,
                         title="Silent hardware/precision/backend fallback without warning",
                         why_flagged="Exception handler around CUDA/precision/kernel code silently falls back without logging a warning or raising.",
+                        snippet=_extract_snippet(lines, handler.lineno),
+                    )
+                )
+            elif is_weights_only_try and "weights_only=True" not in handler_src and "load" in handler_src:
+                findings.append(
+                    Finding(
+                        pitfall_id="ML-C1",
+                        family="C",
+                        file=path,
+                        line=handler.lineno,
+                        title="Silent downgrade from weights_only=True loader without warning",
+                        why_flagged="Exception handler silently retries checkpoint loading without `weights_only=True` and without warning or raising.",
+                        snippet=_extract_snippet(lines, handler.lineno),
+                    )
+                )
+            elif handler.type is None and any(
+                isinstance(s, ast.Assign)
+                and isinstance(s.value, ast.Constant)
+                and s.value.value is False
+                for s in handler.body
+            ):
+                findings.append(
+                    Finding(
+                        pitfall_id="ML-C1",
+                        family="C",
+                        file=path,
+                        line=handler.lineno,
+                        title="Bare except silently disables feature/kernel flag without warning",
+                        why_flagged="Bare `except:` catches BaseException and silently disables a fast-path/feature flag without warning.",
                         snippet=_extract_snippet(lines, handler.lineno),
                     )
                 )
@@ -661,6 +727,40 @@ def _scan_d1(tree: ast.AST, path: str, lines: list[str]) -> list[Finding]:
                     snippet=_extract_snippet(lines, sched_top_line),
                 )
             )
+
+    # Case 2: HuggingFace Trainer subclass overrides compute_loss without setting model_accepts_loss_kwargs = False
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        base_names = {_get_dotted_name(b).split(".")[-1] for b in node.bases}
+        if not (base_names & {"Trainer", "BaseTrainer", "_BaseTrainer"}):
+            continue
+        cls_src = "\n".join(lines[node.lineno - 1 : getattr(node, "end_lineno", node.lineno)])
+        if "model_accepts_loss_kwargs" in cls_src:
+            continue
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == "compute_loss":
+                if not item.body:
+                    continue
+                body_src = "\n".join(
+                    lines[item.body[0].lineno - 1 : getattr(item, "end_lineno", item.lineno)]
+                )
+                if (
+                    "super().compute_loss" not in body_src
+                    and "num_items_in_batch" not in body_src
+                    and "gradient_accumulation_steps" not in body_src
+                ):
+                    findings.append(
+                        Finding(
+                            pitfall_id="ML-D1",
+                            family="D",
+                            file=path,
+                            line=item.lineno,
+                            title="Trainer subclass overrides compute_loss without loss-scaling guard",
+                            why_flagged=f"`{node.name}.compute_loss` computes a custom loss without setting `model_accepts_loss_kwargs = False` or handling `num_items_in_batch` / `gradient_accumulation_steps`.",
+                            snippet=_extract_snippet(lines, item.lineno),
+                        )
+                    )
     return findings
 
 

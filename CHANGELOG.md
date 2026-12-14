@@ -2,6 +2,17 @@
 
 All notable changes to `ml-pitfall-audit` will be documented in this file.
 
+## [0.2.0] - 2026-12-14
+
+### Added
+- Reproducible 10-case historical real-bug backtest suite (`benchmarks/historical/cases.json`, `benchmarks/historical/run_backtest.py`) covering already-merged silent bugfix commits from `EleutherAI/lm-evaluation-harness`, `huggingface/pytorch-image-models (timm)`, and `huggingface/trl`.
+- Full empirical before/after report in `reports/historical-backtest-v0.2.md` documenting both detections (`7/10` detected before fix and cleared after fix) and honest AST blind spots (`3/10` semantic bugs requiring Stage-2 `SKILL.md` deep-read).
+
+### Improved
+- `ML-A1`: Detect inference/evaluation wrapper classes that load models via `from_pretrained()` without calling `.eval()`.
+- `ML-C1`: Detect silent `weights_only=True` downgrade fallbacks in checkpoint loaders and bare `except:` clauses silently disabling feature/kernel flags without warning.
+- `ML-D1`: Detect HuggingFace `Trainer` subclasses overriding `compute_loss()` with custom loss logic without setting `model_accepts_loss_kwargs = False` or handling `num_items_in_batch` / `gradient_accumulation_steps`.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "H01",
+    "repo": "EleutherAI/lm-evaluation-harness",
+    "local_dir": "lm-evaluation-harness",
+    "fix_commit": "8d7d21321bfc2f07278ab8d227c87a9040a95ee3",
+    "file": "lm_eval/models/gpt2.py",
+    "expected_pitfall_id": "ML-A1",
+    "summary": "GPT2LM loaded pretrained model for evaluation without calling .eval()."
+  },
+  {
+    "id": "H02",
+    "repo": "huggingface/pytorch-image-models",
+    "local_dir": "timm",
+    "fix_commit": "5e6d20745c672eb4cd07ce7f2064660c047212b2",
+    "file": "timm/models/_builder.py",
+    "expected_pitfall_id": "ML-C1",
+    "summary": "load_pretrained() silently fell back from weights_only=True to unsafe pickle deserialization on TypeError."
+  },
+  {
+    "id": "H03",
+    "repo": "huggingface/pytorch-image-models",
+    "local_dir": "timm",
+    "fix_commit": "2845814ea6ddf6b570ec3e571af7af3eedca0127",
+    "file": "timm/optim/adamw.py",
+    "expected_pitfall_id": "ML-C1",
+    "summary": "Bare except: silently disabled foreach=False in AdamW without warning."
+  },
+  {
+    "id": "H04",
+    "repo": "huggingface/pytorch-image-models",
+    "local_dir": "timm",
+    "fix_commit": "56467ad5f2b443d454df1a5bb8b23c04697823c7",
+    "file": "timm/optim/lion.py",
+    "expected_pitfall_id": "ML-C1",
+    "summary": "Bare except: silently disabled foreach=False in Lion optimizer without warning."
+  },
+  {
+    "id": "H05",
+    "repo": "huggingface/trl",
+    "local_dir": "trl",
+    "fix_commit": "c949b66f01bab4c444c0a7abd26ab23d6e746828",
+    "file": "trl/trainer/orpo_trainer.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "ORPOTrainer overrode compute_loss without setting model_accepts_loss_kwargs=False, breaking gradient accumulation scaling."
+  },
+  {
+    "id": "H06",
+    "repo": "huggingface/trl",
+    "local_dir": "trl",
+    "fix_commit": "6f99f42f724123409422f2fad42bf56fa91f366f",
+    "file": "trl/trainer/kto_trainer.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "KTOTrainer overrode compute_loss without setting model_accepts_loss_kwargs=False, breaking gradient accumulation scaling."
+  },
+  {
+    "id": "H07",
+    "repo": "huggingface/trl",
+    "local_dir": "trl",
+    "fix_commit": "d14f7f3eb274c77490cf1fc34b2d379288adb794",
+    "file": "trl/trainer/grpo_trainer.py",
+    "expected_pitfall_id": "ML-D1",
+    "summary": "GRPOTrainer overrode compute_loss without setting model_accepts_loss_kwargs=False, breaking gradient accumulation scaling."
+  },
+  {
+    "id": "H08",
+    "repo": "huggingface/trl",
+    "local_dir": "trl",
+    "fix_commit": "39e96394a9f36c7bb9174f638c206ce0e531ea71",
+    "file": "trl/trainer/grpo_trainer.py",
+    "expected_pitfall_id": "ML-A1",
+    "summary": "GRPOTrainer checked self.control.should_evaluate instead of self.model.training to distinguish train vs eval mode."
+  },
+  {
+    "id": "H09",
+    "repo": "huggingface/trl",
+    "local_dir": "trl",
+    "fix_commit": "4db63af98b6437b18208a34455b6b10692086800",
+    "file": "trl/trainer/grpo_trainer.py",
+    "expected_pitfall_id": "ML-A3",
+    "summary": "1D advantages were left un-unsqueezed (advantages = advantages) before broadcasting against (B, T) token logprobs."
+  },
+  {
+    "id": "H10",
+    "repo": "huggingface/pytorch-image-models",
+    "local_dir": "timm",
+    "fix_commit": "0b0d83dbfa75d5f836cfb2fb3fb2e04b98d93812",
+    "file": "timm/data/loader.py",
+    "expected_pitfall_id": "ML-B3",
+    "summary": "MultiEpochsDataLoader initialized super().__iter__() in __init__, delaying DistributedSampler.set_epoch() by one epoch."
+  }
+]
