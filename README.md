@@ -1,5 +1,10 @@
 # ml-pitfall-audit
 
+[![CI](https://github.com/actant0706/ml-pitfall-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/actant0706/ml-pitfall-audit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/actant0706/ml-pitfall-audit)](https://github.com/actant0706/ml-pitfall-audit/releases)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Catch silent bugs in ML training, evaluation, and benchmark code before they corrupt your numbers.**
 
 Lightweight Markdown agent skills + a zero-dependency Python AST pre-scanner for auditing PyTorch, HuggingFace, and ML evaluation repositories. Works out of the box with **Claude Code**, **Codex CLI**, **Cursor**, and any agent that reads `SKILL.md`.
@@ -27,6 +32,8 @@ Most ML engineering bugs that distort metrics never throw an exception and never
 ### 1. Run the zero-dependency AST pre-scanner
 
 ```bash
+git clone https://github.com/actant0706/ml-pitfall-audit.git
+cd ml-pitfall-audit
 python3 scripts/pre_scan.py /path/to/ml-repo --format md
 ```
 
